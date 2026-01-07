@@ -51,7 +51,7 @@ public class UserController {
         return userDatabase.stream()
                 .filter(user -> user.getName()!=null&&
                         user.getName().toLowerCase()
-                                .contains(name.toLowerCase()))
+                                .startsWith(name.toLowerCase()))
                 .toList();
             }
 

@@ -81,4 +81,48 @@ public class UserControllerTest {
         mockMvc.perform(get("/users/" + nonExistentId))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void testFindUserByName() throws Exception {
+        String user1 = """
+        {
+            "name": "Ada Lovelace",
+            "email": "ada@example.com"
+        }
+        """;
+
+        String user2 = """
+        {
+            "name": "Alan Turing",
+            "email": "alan@example.com"
+        }
+        """;
+
+        String user3 = """
+        {
+            "name": "Grace Hopper",
+            "email": "grace@example.com"
+        }
+        """;
+
+       mockMvc.perform(post("/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(user1))
+                .andExpect(status().isOk());
+       mockMvc.perform(post("/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(user2))
+                .andExpect(status().isOk());
+       mockMvc.perform(post("/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(user3))
+                .andExpect(status().isOk());
+
+
+        mockMvc.perform(get("/users").param("name","alan"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].name").value("Alan Turing"));
+
+    }
 }
