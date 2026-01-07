@@ -1,5 +1,7 @@
 package cat.itacademy.s04.t01.JavaSprint4_1IntroduccioSpringLevel2;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import cat.itacademy.s04.t01.JavaSprint4_1IntroduccioSpringLevel2.controller.UserController;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,6 +43,34 @@ public class UserControllerTest {
                 .content(newUserJson))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.name").value("Ada Lovelace"))
+                .andExpect(jsonPath("$.email").value("ada@example.com"));
+    }
+
+    @Test
+    void testFindUserById() throws Exception {
+        String newUserJson = """
+        {
+            "name": "Ada Lovelace",
+            "email": "ada@example.com"
+        }
+        """;
+
+        String response = mockMvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(newUserJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").exists())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode node = mapper.readTree(response);
+        String id = node.get("id").asText();
+
+        mockMvc.perform(get("/users/"+id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(id))
                 .andExpect(jsonPath("$.name").value("Ada Lovelace"))
                 .andExpect(jsonPath("$.email").value("ada@example.com"));
     }
