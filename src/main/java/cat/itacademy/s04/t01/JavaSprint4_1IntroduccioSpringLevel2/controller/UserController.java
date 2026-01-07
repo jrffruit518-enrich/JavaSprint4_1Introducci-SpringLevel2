@@ -19,6 +19,10 @@ public class UserController {
         return userDatabase;
     }*/
 
+    public static void clearUsers() {
+        userDatabase.clear();
+    }
+
     @PostMapping
     public User createUser(@RequestBody User request) {
         User user = new User(
