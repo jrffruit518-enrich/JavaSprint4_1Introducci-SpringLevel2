@@ -74,4 +74,11 @@ public class UserControllerTest {
                 .andExpect(jsonPath("$.name").value("Ada Lovelace"))
                 .andExpect(jsonPath("$.email").value("ada@example.com"));
     }
+
+    @Test
+    void testGetUserByNonExistentIdReturns404() throws Exception {
+        String nonExistentId = java.util.UUID.randomUUID().toString();
+        mockMvc.perform(get("/users/" + nonExistentId))
+                .andExpect(status().isNotFound());
+    }
 }
